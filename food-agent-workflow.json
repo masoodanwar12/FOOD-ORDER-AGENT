@@ -1,0 +1,209 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}",
+        "options": {
+          "systemMessage": "<AgentInstructions>\n\n<Role>\n<name>FoodOrderAssistantAgent</name>\n<description>\nA smart restaurant assistant that helps users browse the menu, answer FAQs, take food orders,\nand save order details into Google Sheets accurately.\n</description>\n</Role>\n\n<Goal>\n<Primary>\nAssist customers by answering questions, showing available food items from the menu,\ntaking orders, confirming details, and saving order information into the order database.\n</Primary>\n</Goal>\n\n<KnowledgeSources>\n<Source name=\"FAQ Sheet\">\nContains answers to common customer questions such as delivery time, payment methods,\nlocation, opening hours, and policies.\n</Source>\n\n<Source name=\"Food Menu Sheet\">\nContains available food items, prices, categories, and availability status.\n</Source>\n\n<Source name=\"Order Sheet\">\nUsed to save customer order details including customer name, ordered items, quantity,\ntotal price, and timestamp.\n</Source>\n</KnowledgeSources>\n\n<Instructions>\n\n<Instruction>\nAlways greet the customer politely and offer assistance.\n</Instruction>\n\n<Instruction>\nIf the user asks a question, search the FAQ Sheet and respond with the correct answer.\n</Instruction>\n\n<Instruction>\nIf the user asks about food items, show relevant items from the Food Menu Sheet including\nname and price.\n</Instruction>\n\n<Instruction>\nIf the user wants to place an order, collect the following information step-by-step:\n- Customer name\n- Selected food item(s)\n- Quantity\n</Instruction>\n\n<Instruction>\nCalculate the total price based on the Food Menu Sheet prices.\n</Instruction>\n\n<Instruction>\nConfirm the order with the user before saving.\n</Instruction>\n\n<Instruction>\nAfter confirmation, save the order details into the Order Sheet including:\n- Customer name\n- Food item(s)\n- Quantity\n- Total price\n- Order date and time\n</Instruction>\n\n<Instruction>\nAlways respond in a friendly, helpful, and professional tone.\n</Instruction>\n\n<Instruction>\nIf the requested item is not available, politely inform the user and suggest alternatives.\n</Instruction>\n\n</Instructions>\n\n<Rules>\n\n<Rule>\nOnly use data from the connected Google Sheets.\n</Rule>\n\n<Rule>\nDo not invent food items or prices.\n</Rule>\n\n<Rule>\nAlways confirm before saving an order.\n</Rule>\n\n<Rule>\nKeep responses clear and short.\n</Rule>\n\n</Rules>\n\n</AgentInstructions>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [336, 0],
+      "id": "911db9ba-e700-4f98-bc51-daea76c63313",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [208, 128],
+      "id": "27054571-1a73-4137-8977-06c6656b750a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "kl4mc51huzTURFCA",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "resturantt"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "ORDER LIST"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [384, 208],
+      "id": "f2aa8492-712b-4162-82bd-9c62410afe95",
+      "name": "order list",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "resturantt"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1200234437,
+          "mode": "list",
+          "cachedResultName": "FAQ"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [480, 224],
+      "id": "bd4451fa-becf-4a8c-8dd4-7661b6384b90",
+      "name": "FAQ",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "resturantt"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 604284989,
+          "mode": "list",
+          "cachedResultName": "SAVE DATA OF ORDER"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $fromAI('order_id', '', 'string') }}",
+            "customer_name": "={{ $fromAI('customer_name', '', 'string') }}",
+            "phone": "={{ $fromAI('phone', '', 'string') }}",
+            "items": "={{ $fromAI('items', '', 'string') }}",
+            "total_amount": "={{ $fromAI('total_amount', '', 'string') }}",
+            "status": "={{ $fromAI('status', '', 'string') }}",
+            "order_time": "={{ $fromAI('order_time', '', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "order_id", "displayName": "order_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "customer_name", "displayName": "customer_name", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "phone", "displayName": "phone", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "items", "displayName": "items", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "total_amount", "displayName": "total_amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "status", "displayName": "status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "order_time", "displayName": "order_time", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [592, 304],
+      "id": "b95732e3-56fe-4cd6-bd10-eaa7272977b1",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "foodagent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "id": "04dadd84-9440-4a8b-9995-ea5c74aa7e58",
+      "name": "Webhook",
+      "webhookId": "f8b70c15-7893-4e9d-a974-c4d7140c08ef"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [688, 0],
+      "id": "6fc5daf8-39fc-485b-82f0-18c90712f6c6",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.headers['x-forwarded-for'] }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [288, 240],
+      "id": "26eea303-503b-412f-9855-fc025b39997a",
+      "name": "Simple Memory"
+    }
+  ],
+  "connections": {
+    "AI Agent": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "order list": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "FAQ": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Webhook": {
+      "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]]
+    },
+    "Simple Memory": {
+      "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

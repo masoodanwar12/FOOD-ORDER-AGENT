@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+.env.local
+*.env
+
+# n8n local config
+.n8n/
+
+# Node
+node_modules/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Credentials — NEVER commit these
+credentials.json
+*credentials*.json
